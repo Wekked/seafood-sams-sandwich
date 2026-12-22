@@ -1306,10 +1306,10 @@ function MainApp(props) {
       ),
 
       // ──── MANAGE PAGE ────
-      page === 'manage' && e('div', {className:'manage-grid'},
+      page === 'manage' && e('div', {className:'manage-grid', style:{alignItems:'start'}},
         e('div', {className:'manage-card'},
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udcc2 Expense Categories'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allCategories.length)),
-          e('div', {className:'manage-list'},
+          e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allCategories.map(function(cat){
               return e('div', {key:cat, className:'manage-list-item'}, e('span',null,cat), e('span',{className:'item-count'},((categories[cat]||{}).count||0)+' items'));
             })
@@ -1317,7 +1317,7 @@ function MainApp(props) {
         ),
         e('div', {className:'manage-card'},
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udccd Locations'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allLocations.length)),
-          e('div', {className:'manage-list'},
+          e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allLocations.map(function(loc){
               return e('div', {key:loc, className:'manage-list-item'}, e('span',null,loc), e('span',{className:'item-count'},((locations[loc]||{}).count||0)+' items \u00b7 '+fmt((locations[loc]||{}).value||0)));
             })
@@ -1325,20 +1325,10 @@ function MainApp(props) {
         ),
         e('div', {className:'manage-card'},
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\ude9b Suppliers'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, SUPPLIERS.length)),
-          e('div', {className:'manage-list'},
+          e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             SUPPLIERS.slice().sort().map(function(s){
               return e('div', {key:s, className:'manage-list-item'}, e('span',null,s));
             })
-          )
-        ),
-        e('div', {className:'manage-card'},
-          e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udcca Quick Stats')),
-          e('div', {className:'manage-list'},
-            e('div', {className:'manage-list-item'}, e('span',null,'Total Items'), e('span',{className:'item-count'},items.length)),
-            e('div', {className:'manage-list-item'}, e('span',null,'Total Value'), e('span',{className:'item-count'},fmt(totalValue))),
-            e('div', {className:'manage-list-item'}, e('span',null,'Zero Stock'), e('span',{className:'item-count'},items.filter(function(i){return i.quantity===0;}).length)),
-            e('div', {className:'manage-list-item'}, e('span',null,'Avg Item Value'), e('span',{className:'item-count'},fmt(totalValue/items.length))),
-            e('div', {className:'manage-list-item'}, e('span',null,'Highest Value Item'), e('span',{className:'item-count'},items.reduce(function(m,i){return i.totalValue>m.totalValue?i:m;},items[0]).name))
           )
         )
       )
