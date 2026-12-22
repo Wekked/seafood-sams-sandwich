@@ -35,17 +35,10 @@ This creates 3 tables:
 ## Step 3: Import Your Inventory Data
 
 1. Still in **SQL Editor**, click **New Query** again
-2. Open the file `supabase/seed.sql` from the repo
+2. Open your private import file (real inventory data is not kept in this public repo)
 3. **Copy the entire contents** and paste into the SQL editor
 4. Click **Run**
-5. You should see a summary table showing your 4 categories and item counts:
-
-| category | item_count | total_value |
-|---|---|---|
-| Paper & Supplies | 123 | 19288.57 |
-| Food | 228 | 17660.17 |
-| Merchandise | 9 | 4443.00 |
-| Beer & Wine | 24 | 1105.10 |
+5. You should see a summary table showing each category with its item count and total value.
 
 ---
 
@@ -55,15 +48,15 @@ This creates 3 tables:
 2. Click **Add User** → **Create new user**
 3. Create your accounts:
 
-| Email | Password | Display Name |
-|---|---|---|
-| `admin@seafoodsams.com` | `seafoodsams` | Admin |
-| `manager@seafoodsams.com` | `sandwich1` | Manager |
-| `staff@seafoodsams.com` | `inventory1` | Staff |
+| Email | Display Name |
+|---|---|
+| `admin@<your-domain>` | Admin |
+| `manager@<your-domain>` | Manager |
+| `staff@<your-domain>` | Staff |
 
 For each user, fill in:
 - **Email**: the email above
-- **Password**: the password above
+- **Password**: a strong password that you keep in your password manager. Never write it in this repo.
 - **Auto Confirm User**: toggle ON (skips email verification)
 - Click **Create user**
 
@@ -111,7 +104,7 @@ This is what makes it so when you update a quantity on your phone, the change ap
 ## Step 8: Test It
 
 1. Go to your GitHub Pages URL: `https://wekked.github.io/seafood-sams-inventory/`
-2. Log in with `admin@seafoodsams.com` / `seafoodsams`
+2. Log in with your admin email and the password you set in Step 4
 3. You should see:
    - All 540 items loaded from the database
    - A green **"Synced"** badge in the top-right header
