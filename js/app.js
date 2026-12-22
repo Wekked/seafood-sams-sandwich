@@ -118,7 +118,9 @@ function LoginPage(props) {
     e('div', {className: 'login-card'},
       // Top section with branding
       e('div', {className: 'login-card-top'},
-        e('div', {className: 'login-logo'}, '🦞'),
+        e('div', {style: {background: '#FFFFFF', borderRadius: 18, padding: '14px 16px', width: 168, margin: '0 auto 16px', boxShadow: '0 6px 18px rgba(0,0,0,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center'}},
+          e('img', {src: 'img/seafood-sams-logo.png', alt: "Seafood Sam's", style: {width: '100%', height: 'auto', display: 'block'}})
+        ),
         e('h1', null, "Seafood Sam's"),
         e('div', {className: 'subtitle'}, 'Sandwich, MA')
       ),
