@@ -35,8 +35,6 @@ var SUPABASE_CONFIGURED = typeof window.SupaDB !== 'undefined' &&
 // SVG Icons as functions
 const UserIcon = () => e('svg', {width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2}, e('path',{d:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'}), e('circle',{cx:12,cy:7,r:4}));
 const LockIcon = () => e('svg', {width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2}, e('rect',{x:3,y:11,width:18,height:11,rx:2,ry:2}), e('path',{d:'M7 11V7a5 5 0 0 1 10 0v4'}));
-const EyeIcon = () => e('svg', {width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2}, e('path',{d:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'}), e('circle',{cx:12,cy:12,r:3}));
-const EyeOffIcon = () => e('svg', {width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2}, e('path',{d:'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'}), e('line',{x1:1,y1:1,x2:23,y2:23}));
 const LogoutIcon = () => e('svg', {width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2}, e('path',{d:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'}), e('polyline',{points:'16 17 21 12 16 7'}), e('line',{x1:21,y1:12,x2:9,y2:12}));
 const AlertCircleIcon = () => e('svg', {width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2}, e('circle',{cx:12,cy:12,r:10}), e('line',{x1:12,y1:8,x2:12,y2:12}), e('line',{x1:12,y1:16,x2:12.01,y2:16}));
 
@@ -51,8 +49,6 @@ function LoginPage(props) {
   var error = _error[0]; var setError = _error[1];
   var _loading = useState(false);
   var loading = _loading[0]; var setLoading = _loading[1];
-  var _showPw = useState(false);
-  var showPw = _showPw[0]; var setShowPw = _showPw[1];
 
   var handleSubmit = function(ev) {
     if (ev) ev.preventDefault();
@@ -165,19 +161,13 @@ function LoginPage(props) {
             e(LockIcon),
             e('input', {
               className: 'login-input' + (error ? ' error' : ''),
-              type: showPw ? 'text' : 'password',
+              type: 'password',
               placeholder: 'Enter your password',
               value: password,
               onChange: function(ev) { setPassword(ev.target.value); setError(''); },
               onKeyDown: handleKeyDown,
               autoComplete: 'current-password'
-            }),
-            e('button', {
-              className: 'password-toggle',
-              type: 'button',
-              onClick: function() { setShowPw(function(v) { return !v; }); },
-              tabIndex: -1
-            }, showPw ? e(EyeOffIcon) : e(EyeIcon))
+            })
           )
         ),
 
