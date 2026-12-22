@@ -19,12 +19,8 @@ Cloud-synced inventory management for Seafood Sam's Sandwich location.
 ## Setup
 See `supabase/SETUP_GUIDE.md` for full instructions.
 
-## Login Credentials
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@seafoodsams-sandwich.com | seafoodsams |
-| Manager | manager@seafoodsams-sandwich.com | sandwich1 |
-| Staff | staff@seafoodsams-sandwich.com | inventory1 |
+## Logins
+Staff sign in with Supabase Auth accounts. Passwords are never stored in this repo; ask the app owner.
 
 ## Storage Locations
 Walk-In Cooler, Freezer, Prep Room, Store Room, Attic, Liquor Closet, Chemicals, Produce, Merchandise, Needs Location

@@ -23,12 +23,9 @@ const SUPPLIERS = ['Sysco','Gordon Foods','U S Foods','Marks','BJs','RTI','Uline
 
 // ──── User Accounts ────
 // Users are now managed via Supabase Auth + profiles table.
-// The DEFAULT_USERS array is kept as a fallback if Supabase is not configured.
-var DEFAULT_USERS = [
-  { username: 'admin', password: 'seafoodsams', displayName: 'Admin', role: 'admin' },
-  { username: 'manager', password: 'falmouth1', displayName: 'Manager', role: 'manager' },
-  { username: 'staff', password: 'inventory1', displayName: 'Staff', role: 'staff' }
-];
+// No built-in logins: all sign-ins go through Supabase Auth.
+// (The old offline fallback logins were removed for security.)
+var DEFAULT_USERS = [];
 
 // Check if Supabase is configured (not still using placeholder)
 var SUPABASE_CONFIGURED = typeof window.SupaDB !== 'undefined' &&

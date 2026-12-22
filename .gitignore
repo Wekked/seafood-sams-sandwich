@@ -9,3 +9,10 @@ Thumbs.db
 # Misc
 *.log
 *.tmp
+
+# Secrets and private data (never commit)
+.env
+.env.*
+*.local
+secrets/
+private/
