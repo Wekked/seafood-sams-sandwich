@@ -3,6 +3,7 @@ const { useState, useEffect, useMemo, useCallback, useRef } = React;
 
 const fmt = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+const itemsLabel = (n) => n + (n === 1 ? ' item' : ' items');
 const fmtDate = (d) => {
   if (!d) return '—';
   var parts = String(d).split('T')[0].split('-');
@@ -1372,7 +1373,7 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udcc2 Expense Categories'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allCategories.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allCategories.map(function(cat){
-              return e('div', {key:cat, className:'manage-list-item'}, e('span',null,cat), e('span',{className:'item-count'},((categories[cat]||{}).count||0)+' items \u00b7 '+fmt((categories[cat]||{}).value||0)));
+              return e('div', {key:cat, className:'manage-list-item'}, e('span',null,cat), e('span',{className:'item-count'},itemsLabel(((categories[cat]||{}).count||0))+' \u00b7 '+fmt((categories[cat]||{}).value||0)));
             })
           )
         ),
@@ -1380,7 +1381,7 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udccd Locations'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allLocations.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allLocations.map(function(loc){
-              return e('div', {key:loc, className:'manage-list-item'}, e('span',null,loc), e('span',{className:'item-count'},((locations[loc]||{}).count||0)+' items \u00b7 '+fmt((locations[loc]||{}).value||0)));
+              return e('div', {key:loc, className:'manage-list-item'}, e('span',null,loc), e('span',{className:'item-count'},itemsLabel(((locations[loc]||{}).count||0))+' \u00b7 '+fmt((locations[loc]||{}).value||0)));
             })
           )
         ),
@@ -1388,9 +1389,9 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\ude9b Suppliers'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, supplierTotals.list.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             supplierTotals.list.map(function(s){
-              return e('div', {key:s.name, className:'manage-list-item'}, e('span',null,s.name), e('span',{className:'item-count'},s.count+' items \u00b7 '+fmt(s.value)));
+              return e('div', {key:s.name, className:'manage-list-item'}, e('span',null,s.name), e('span',{className:'item-count'},itemsLabel(s.count)+' \u00b7 '+fmt(s.value)));
             }),
-            supplierTotals.none.count > 0 && e('div', {key:'__none', className:'manage-list-item'}, e('span',{style:{color:'var(--gray-400)',fontStyle:'italic'}},'No supplier set'), e('span',{className:'item-count'},supplierTotals.none.count+' items \u00b7 '+fmt(supplierTotals.none.value)))
+            supplierTotals.none.count > 0 && e('div', {key:'__none', className:'manage-list-item'}, e('span',{style:{color:'var(--gray-400)',fontStyle:'italic'}},'No supplier set'), e('span',{className:'item-count'},itemsLabel(supplierTotals.none.count)+' \u00b7 '+fmt(supplierTotals.none.value)))
           )
         )
       )
