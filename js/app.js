@@ -563,6 +563,21 @@ function MainApp(props) {
   const totalValue = useMemo(function() { return items.reduce(function(s,i){return s+i.totalValue;},0); }, [items]);
   const allLocations = useMemo(function() { return [...new Set(items.map(function(i){return i.location;}))].sort(); }, [items]);
   const allCategories = useMemo(function() { return [...new Set(items.map(function(i){return i.category;}))].sort(); }, [items]);
+  // Item count and stock value per supplier (names matched ignoring case and spaces), for the Manage tab
+  const supplierTotals = useMemo(function() {
+    var byKey = {};
+    var keyOf = function(n){ return String(n||'').trim().toLowerCase(); };
+    SUPPLIERS.forEach(function(n){ byKey[keyOf(n)] = {name:n, count:0, value:0}; });
+    var none = {count:0, value:0};
+    items.forEach(function(i){
+      var k = keyOf(i.supplier); var v = Number(i.totalValue) || 0;
+      if (!k) { none.count++; none.value += v; return; }
+      if (!byKey[k]) byKey[k] = {name:String(i.supplier).trim(), count:0, value:0};
+      byKey[k].count++; byKey[k].value += v;
+    });
+    var list = Object.keys(byKey).map(function(k){ return byKey[k]; }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+    return {list:list, none:none};
+  }, [items]);
   const allSuppliers = useMemo(function() { return [...new Set(items.map(function(i){return i.supplier||'';}).filter(function(s){return s;}))].sort(); }, [items]);
 
   // Is custom order active for the current location filter?
@@ -1357,7 +1372,7 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udcc2 Expense Categories'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allCategories.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allCategories.map(function(cat){
-              return e('div', {key:cat, className:'manage-list-item'}, e('span',null,cat), e('span',{className:'item-count'},((categories[cat]||{}).count||0)+' items'));
+              return e('div', {key:cat, className:'manage-list-item'}, e('span',null,cat), e('span',{className:'item-count'},((categories[cat]||{}).count||0)+' items \u00b7 '+fmt((categories[cat]||{}).value||0)));
             })
           )
         ),
@@ -1370,11 +1385,12 @@ function MainApp(props) {
           )
         ),
         e('div', {className:'manage-card'},
-          e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\ude9b Suppliers'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, SUPPLIERS.length)),
+          e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\ude9b Suppliers'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, supplierTotals.list.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
-            SUPPLIERS.slice().sort().map(function(s){
-              return e('div', {key:s, className:'manage-list-item'}, e('span',null,s));
-            })
+            supplierTotals.list.map(function(s){
+              return e('div', {key:s.name, className:'manage-list-item'}, e('span',null,s.name), e('span',{className:'item-count'},s.count+' items \u00b7 '+fmt(s.value)));
+            }),
+            supplierTotals.none.count > 0 && e('div', {key:'__none', className:'manage-list-item'}, e('span',{style:{color:'var(--gray-400)',fontStyle:'italic'}},'No supplier set'), e('span',{className:'item-count'},supplierTotals.none.count+' items \u00b7 '+fmt(supplierTotals.none.value)))
           )
         )
       )
