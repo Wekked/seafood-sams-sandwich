@@ -216,6 +216,11 @@ closeInventory: function() {
   loadSnapshots: function() {
     return supabase.from('inventory_snapshots').select('*').order('closed_date', { ascending: false }).limit(12);
   },
+
+  // Every closed period, oldest first (used by Export > Period history)
+  loadAllSnapshots: function() {
+    return supabase.from('inventory_snapshots').select('*').order('closed_date', { ascending: true });
+  },
   loadCustomOrders: function() { return supabase.from('location_sort_orders').select('*'); },
   saveCustomOrder: function(location, itemIds) {
     return supabaseWrite({ type: 'upsert', table: 'location_sort_orders', data: { location_name: location, item_order: itemIds }, options: { onConflict: 'location_name' } },

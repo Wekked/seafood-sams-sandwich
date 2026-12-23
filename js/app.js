@@ -394,6 +394,7 @@ function MainApp(props) {
   const [customOrders, setCustomOrders] = useState({});
   const [dragState, setDragState] = useState({draggingId:null, overId:null, overPos:null});
   const [snapshots, setSnapshots] = useState([]);
+  const [exportMenu, setExportMenu] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const perPage = 50;
 
@@ -981,6 +982,44 @@ function MainApp(props) {
     setToast({message:'Inventory exported', type:'success'});
   };
 
+  // Period history export: one row per closed inventory period, with category and location totals
+  var exportHistoryCSV = function() {
+    var build = function(list) {
+      if (!list || list.length === 0) { setToast({message:'No closed periods yet', type:'error'}); return; }
+      list = list.slice().sort(function(a,b){ return String(a.closed_date).localeCompare(String(b.closed_date)) || String(a.created_at||'').localeCompare(String(b.created_at||'')); });
+      var cats = [], locs = [];
+      list.forEach(function(s) {
+        Object.keys(s.categories || {}).forEach(function(k){ if (cats.indexOf(k) === -1) cats.push(k); });
+        Object.keys(s.locations || {}).forEach(function(k){ if (locs.indexOf(k) === -1) locs.push(k); });
+      });
+      cats.sort(); locs.sort();
+      var money = function(v){ var n = Number(v); return isNaN(n) ? '' : n.toFixed(2); };
+      var headers = ['Closed Date','Total Value','Items Counted'];
+      cats.forEach(function(c){ headers.push(c+' Value', c+' Items Listed'); });
+      locs.forEach(function(l){ headers.push('Location: '+l+' Value', 'Location: '+l+' Items Listed'); });
+      var rows = list.map(function(s) {
+        var r = [s.closed_date, money(s.total_value), s.total_items == null ? '' : s.total_items];
+        cats.forEach(function(c){ var x = (s.categories || {})[c]; r.push(x ? money(x.value) : '', x && x.count != null ? x.count : ''); });
+        locs.forEach(function(l){ var x = (s.locations || {})[l]; r.push(x ? money(x.value) : '', x && x.count != null ? x.count : ''); });
+        return r;
+      });
+      var csv = '\ufeff' + [headers].concat(rows).map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+      var blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SeafoodSams_Period_History_'+localDate()+'.csv';
+      a.click();
+      setToast({message:'Period history exported ('+list.length+' periods)', type:'success'});
+    };
+    if (SUPABASE_CONFIGURED && SupaDB.loadAllSnapshots) {
+      SupaDB.loadAllSnapshots().then(function(result) {
+        build(result && !result.error && result.data ? result.data : snapshots);
+      }).catch(function(){ build(snapshots); });
+    } else {
+      build(snapshots);
+    }
+  };
+
   // Helper to build form group
   var fg = function(label, input) {
     return e('div', {className:'form-group'}, e('label', null, label), input);
@@ -1012,7 +1051,14 @@ function MainApp(props) {
             syncStatus === 'offline' ? (pendingCount > 0 ? 'Offline (' + pendingCount + ')' : 'Offline') :
             syncStatus === 'error' ? 'Error' : 'Syncing...'
           ),
-          e('button', {className:'btn btn-ghost', onClick:exportCSV}, e(DownloadIcon), ' Export'),
+          e('div', {style:{position:'relative', display:'inline-block'}},
+            e('button', {className:'btn btn-ghost', onClick:function(){setExportMenu(!exportMenu);}}, e(DownloadIcon), ' Export'),
+            exportMenu && e('div', {onClick:function(){setExportMenu(false);}, style:{position:'fixed', top:0, left:0, right:0, bottom:0, zIndex:999}}),
+            exportMenu && e('div', {style:{position:'absolute', top:'calc(100% + 6px)', right:0, zIndex:1000, background:'#fff', borderRadius:8, boxShadow:'0 8px 24px rgba(0,0,0,0.18)', padding:6, minWidth:220}},
+              e('button', {style:{display:'block', width:'100%', textAlign:'left', background:'none', border:'none', padding:'10px 14px', cursor:'pointer', fontSize:14, color:'#1a2b3c', borderRadius:6, fontFamily:'inherit'}, onClick:function(){setExportMenu(false); exportCSV();}}, 'Current inventory'),
+              e('button', {style:{display:'block', width:'100%', textAlign:'left', background:'none', border:'none', padding:'10px 14px', cursor:'pointer', fontSize:14, color:'#1a2b3c', borderRadius:6, fontFamily:'inherit'}, onClick:function(){setExportMenu(false); exportHistoryCSV();}}, 'Period history')
+            )
+          ),
           e('button', {className:'btn btn-primary', onClick:function(){setModal('add');}}, e(PlusIcon), ' Add Item'),
           e('div', {className:'user-badge'},
             e('div', {className:'user-avatar'}, currentUser.displayName.charAt(0).toUpperCase()),
