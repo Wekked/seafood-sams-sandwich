@@ -414,6 +414,7 @@ function MainApp(props) {
   const [search, setSearch] = useState('');
   const [locationFilter, setLocationFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [supplierFilter, setSupplierFilter] = useState('All'); // 'All', '' (no supplier) or a supplier name
   const [sortField, setSortField] = useState('name');
   const [sortDir, setSortDir] = useState('asc');
   const [tablePage, setTablePage] = useState(1);
@@ -616,7 +617,7 @@ function MainApp(props) {
   // Is custom order active for the current location filter?
   var isCustomOrderActive = locationFilter !== 'All' && customOrders[locationFilter] && customOrders[locationFilter].length > 0;
   // Can we enter reorder mode? Only when a specific location is selected and no search/category filter
-  var canReorder = locationFilter !== 'All' && !search && categoryFilter === 'All';
+  var canReorder = locationFilter !== 'All' && !search && categoryFilter === 'All' && supplierFilter === 'All';
 
   const filtered = useMemo(function() {
     var result = items.slice();
@@ -628,10 +629,11 @@ function MainApp(props) {
     }
     if (locationFilter !== 'All') result = result.filter(function(i){return i.location === locationFilter;});
     if (categoryFilter !== 'All') result = result.filter(function(i){return i.category === categoryFilter;});
+    if (supplierFilter !== 'All') { var sk = function(x){ return String(x || '').replace(/\s+/g, '').toLowerCase(); }; var want = sk(supplierFilter); result = result.filter(function(i){return sk(i.supplier) === want;}); }
 
     // If custom order exists for this location and we're not searching, use it
     var locOrder = customOrders[locationFilter];
-    if (locationFilter !== 'All' && locOrder && locOrder.length > 0 && !search && categoryFilter === 'All') {
+    if (locationFilter !== 'All' && locOrder && locOrder.length > 0 && !search && categoryFilter === 'All' && supplierFilter === 'All') {
       // Sort by custom order; items not in the order go to the end
       var orderMap = {};
       locOrder.forEach(function(id, idx) { orderMap[id] = idx; });
@@ -650,7 +652,7 @@ function MainApp(props) {
       });
     }
     return result;
-  }, [items, search, locationFilter, categoryFilter, sortField, sortDir, customOrders]);
+  }, [items, search, locationFilter, categoryFilter, supplierFilter, sortField, sortDir, customOrders]);
 
   const pageCount = Math.ceil(filtered.length / perPage);
   const pageItems = reorderMode ? filtered : filtered.slice((tablePage - 1) * perPage, tablePage * perPage);
@@ -1068,6 +1070,18 @@ function MainApp(props) {
     }
   };
 
+  // Manage tab tap-through: open Track Inventory showing only one category, location or supplier
+  var showOnly = function(kind, value) {
+    setSearch(''); setReorderMode(false); setTablePage(1);
+    setLocationFilter(kind === 'location' ? value : 'All');
+    setCategoryFilter(kind === 'category' ? value : 'All');
+    setSupplierFilter(kind === 'supplier' ? value : 'All');
+    setPage('track');
+    window.scrollTo(0, 0);
+  };
+  var tapRow = function(onTap) { return {className:'manage-list-item', role:'button', tabIndex:0, title:'Show these items', style:{cursor:'pointer'}, onClick:onTap, onKeyDown:function(ev){ if (ev.key === 'Enter') onTap(); }}; };
+  var chev = function() { return e('span', {style:{color:'var(--gray-400)', marginLeft:8, fontSize:16, lineHeight:1}}, '\u203a'); };
+
   // Helper to build form group
   var fg = function(label, input) {
     return e('div', {className:'form-group'}, e('label', null, label), input);
@@ -1186,7 +1200,13 @@ function MainApp(props) {
               e('select', {className:'filter-select', value:categoryFilter, onChange:function(ev){setCategoryFilter(ev.target.value);setTablePage(1);}},
                 e('option', {value:'All'}, 'All Categories'),
                 allCategories.map(function(c){return e('option', {key:c, value:c}, c);})
-              )
+              ),
+              e('select', {className:'filter-select', value:supplierFilter, onChange:function(ev){setSupplierFilter(ev.target.value);setTablePage(1);setReorderMode(false);}},
+                e('option', {value:'All'}, 'All Suppliers'),
+                supplierTotals.list.map(function(x){return e('option', {key:x.name, value:x.name}, x.name);}),
+                e('option', {value:''}, 'No supplier set')
+              ),
+              (locationFilter !== 'All' || categoryFilter !== 'All' || supplierFilter !== 'All') && e('button', {className:'btn-reorder', title:'Show all items', onClick:function(){setLocationFilter('All');setCategoryFilter('All');setSupplierFilter('All');setTablePage(1);setReorderMode(false);}}, '\u00d7 Clear Filters')
             )
           ),
           reorderMode && e('div', {className:'reorder-bar'},
@@ -1405,7 +1425,7 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udcc2 Expense Categories'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allCategories.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allCategories.map(function(cat){
-              return e('div', {key:cat, className:'manage-list-item'}, e('span',null,cat), e('span',{className:'item-count'},itemsLabel(((categories[cat]||{}).count||0))+' \u00b7 '+fmt((categories[cat]||{}).value||0)));
+              return e('div', Object.assign({key:cat}, tapRow(function(){showOnly('category', cat);})), e('span',null,cat), e('span',{style:{display:'flex',alignItems:'center'}}, e('span',{className:'item-count'},itemsLabel(((categories[cat]||{}).count||0))+' \u00b7 '+fmt((categories[cat]||{}).value||0)), chev()));
             })
           )
         ),
@@ -1413,7 +1433,7 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\udccd Locations'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, allLocations.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             allLocations.map(function(loc){
-              return e('div', {key:loc, className:'manage-list-item'}, e('span',null,loc), e('span',{className:'item-count'},itemsLabel(((locations[loc]||{}).count||0))+' \u00b7 '+fmt((locations[loc]||{}).value||0)));
+              return e('div', Object.assign({key:loc}, tapRow(function(){showOnly('location', loc);})), e('span',null,loc), e('span',{style:{display:'flex',alignItems:'center'}}, e('span',{className:'item-count'},itemsLabel(((locations[loc]||{}).count||0))+' \u00b7 '+fmt((locations[loc]||{}).value||0)), chev()));
             })
           )
         ),
@@ -1421,9 +1441,9 @@ function MainApp(props) {
           e('div', {className:'manage-card-header'}, e('h3', null, '\ud83d\ude9b Suppliers'), e('span', {style:{fontSize:12,color:'var(--gray-400)'}}, supplierTotals.list.length)),
           e('div', {className:'manage-list', style:{maxHeight:'none', overflowY:'visible'}},
             supplierTotals.list.map(function(s){
-              return e('div', {key:s.name, className:'manage-list-item'}, e('span',null,s.name), e('span',{className:'item-count'},itemsLabel(s.count)+' \u00b7 '+fmt(s.value)));
+              return e('div', Object.assign({key:s.name}, tapRow(function(){showOnly('supplier', s.name);})), e('span',null,s.name), e('span',{style:{display:'flex',alignItems:'center'}}, e('span',{className:'item-count'},itemsLabel(s.count)+' \u00b7 '+fmt(s.value)), chev()));
             }),
-            supplierTotals.none.count > 0 && e('div', {key:'__none', className:'manage-list-item'}, e('span',{style:{color:'var(--gray-400)',fontStyle:'italic'}},'No supplier set'), e('span',{className:'item-count'},itemsLabel(supplierTotals.none.count)+' \u00b7 '+fmt(supplierTotals.none.value)))
+            supplierTotals.none.count > 0 && e('div', Object.assign({key:'__none'}, tapRow(function(){showOnly('supplier', '');})), e('span',{style:{color:'var(--gray-400)',fontStyle:'italic'}},'No supplier set'), e('span',{style:{display:'flex',alignItems:'center'}}, e('span',{className:'item-count'},itemsLabel(supplierTotals.none.count)+' \u00b7 '+fmt(supplierTotals.none.value)), chev()))
           )
         )
       )
