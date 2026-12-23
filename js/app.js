@@ -372,6 +372,38 @@ function App() {
   return e(MainApp, { currentUser: currentUser, onLogout: handleLogout });
 }
 
+// Supplier pick list: existing suppliers, "No supplier", or "+ Add new supplier..." with a text box.
+// A typed name that matches an existing supplier (ignoring case and spaces) is saved as that supplier.
+function SupplierPicker(props) {
+  var opts = props.options || [];
+  var val = props.value || '';
+  var inList = !val || opts.indexOf(val) !== -1;
+  var a = React.useState(!inList), adding = a[0], setAdding = a[1];
+  var t = React.useState(inList ? '' : val), typed = t[0], setTyped = t[1];
+  var match = function(name) {
+    var squash = function(x){ return String(x || '').replace(/\s+/g, '').toLowerCase(); };
+    var k = squash(name);
+    if (!k) return '';
+    for (var i = 0; i < opts.length; i++) { if (squash(opts[i]) === k) return opts[i]; }
+    return String(name).trim().replace(/\s+/g, ' ');
+  };
+  return e(React.Fragment, null,
+    e('select', {className:'form-input', value: adding ? '__new__' : val, onChange:function(ev) {
+      var v = ev.target.value;
+      if (v === '__new__') { setAdding(true); setTyped(''); props.onChange(''); }
+      else { setAdding(false); props.onChange(v); }
+    }},
+      e('option', {value:''}, 'No supplier'),
+      opts.map(function(o){ return e('option', {key:o, value:o}, o); }),
+      e('option', {value:'__new__'}, '+ Add new supplier...')
+    ),
+    adding && e('input', {className:'form-input', style:{marginTop:8}, autoFocus:true, value:typed, placeholder:'New supplier name',
+      onChange:function(ev){ setTyped(ev.target.value); props.onChange(match(ev.target.value)); }}),
+    adding && typed.trim() && opts.indexOf(match(typed)) !== -1 && e('div', {style:{fontSize:12, color:'var(--gray-500)', marginTop:6}},
+      'Already in the list, so this will use \u201c' + match(typed) + '\u201d.')
+  );
+}
+
 function MainApp(props) {
   var currentUser = props.currentUser;
   var onLogout = props.onLogout;
@@ -1418,10 +1450,7 @@ function MainApp(props) {
         fg('Category', e('select', {className:'form-input', value:newItem.category, onChange:function(ev){setNewItem(function(n){return Object.assign({},n,{category:ev.target.value});});}}, allCategories.map(function(c){return e('option',{key:c,value:c},c);})))
       ),
       fg('Location', e('select', {className:'form-input', value:newItem.location, onChange:function(ev){setNewItem(function(n){return Object.assign({},n,{location:ev.target.value});});}}, allLocations.map(function(l){return e('option',{key:l,value:l},l);}))),
-      fg('Supplier', e(React.Fragment, null,
-        e('input', {className:'form-input', list:'supplier-list-add', value:newItem.supplier, onChange:function(ev){setNewItem(function(n){return Object.assign({},n,{supplier:ev.target.value});});}, placeholder:'e.g., Sysco'}),
-        e('datalist', {id:'supplier-list-add'}, allSuppliers.map(function(s){return e('option',{key:s,value:s});}))
-      )),
+      fg('Supplier', e(SupplierPicker, {options:supplierTotals.list.map(function(x){return x.name;}), value:newItem.supplier, onChange:function(v){setNewItem(function(n){return Object.assign({},n,{supplier:v});});}})),
       e('div', {className:'form-row'},
         fg('Quantity on Hand', e('input', {className:'form-input', type:'number', min:0, step:0.5, value:newItem.quantity, onChange:function(ev){setNewItem(function(n){return Object.assign({},n,{quantity:ev.target.value});});}})),
         fg('Quantity Unit', e('select', {className:'form-input', value:newItem.quantityUnit, onChange:function(ev){setNewItem(function(n){return Object.assign({},n,{quantityUnit:ev.target.value});});}}, e('option',{value:'CS'},'CS (Case)'), e('option',{value:'EA'},'EA (Each)'), e('option',{value:'LB'},'LB (Pound)')))
@@ -1444,10 +1473,7 @@ function MainApp(props) {
         fg('Category', e('select', {className:'form-input', value:editItem.category, onChange:function(ev){setEditItem(function(n){return Object.assign({},n,{category:ev.target.value});});}}, allCategories.map(function(c){return e('option',{key:c,value:c},c);})))
       ),
       fg('Location', e('select', {className:'form-input', value:editItem.location, onChange:function(ev){setEditItem(function(n){return Object.assign({},n,{location:ev.target.value});});}}, allLocations.map(function(l){return e('option',{key:l,value:l},l);}))),
-      fg('Supplier', e(React.Fragment, null,
-        e('input', {className:'form-input', list:'supplier-list-edit', value:editItem.supplier||'', onChange:function(ev){setEditItem(function(n){return Object.assign({},n,{supplier:ev.target.value});});}, placeholder:'e.g., Sysco'}),
-        e('datalist', {id:'supplier-list-edit'}, allSuppliers.map(function(s){return e('option',{key:s,value:s});}))
-      )),
+      fg('Supplier', e(SupplierPicker, {key:'sup-'+editItem.id, options:supplierTotals.list.map(function(x){return x.name;}), value:editItem.supplier||'', onChange:function(v){setEditItem(function(n){return Object.assign({},n,{supplier:v});});}})),
       e('div', {className:'form-row'},
         fg('Quantity on Hand', e('input', {className:'form-input', type:'number', min:0, step:0.5, value:editItem.quantity, onChange:function(ev){setEditItem(function(n){return Object.assign({},n,{quantity:ev.target.value});});}})),
         fg('Unit', e('select', {className:'form-input', value:editItem.quantityUnit, onChange:function(ev){setEditItem(function(n){return Object.assign({},n,{quantityUnit:ev.target.value});});}}, e('option',{value:'CS'},'CS'), e('option',{value:'EA'},'EA'), e('option',{value:'LB'},'LB')))
